@@ -17,8 +17,26 @@ php artisan serve
 
 ## Endpoints
 
-There is only one endpoint `/api/` and it takes a single attribute `date`. The date can be any past or future date.
+There is only one endpoint `/api/` and it takes a single attribute `date`. The date can be any past or future date. Invalid `date` values will return a `422` status.
 
 ```
 http://colors.zoodinkers.com/api?date=2027-04-01
 ```
+
+## Returned Data
+The returned JSON object will always return three properties: `date`, `hex`, and `name`.
+
+```json
+{
+	"date": "2027-04-01",
+	"hex": "#9c0fb3",
+	"name": null
+}
+```
+
+| Property | Description |
+| --- | --- |
+| `date` | The provided date when making the request or the current date if no date was provided. |
+| `hex`  | The CSS hex value for the provided date's color |
+| `name` | The color name, if available, or `null` if not. **NOTE:** Color names may not correspond to CSS color names and should not be used as such. |
+

@@ -33,13 +33,39 @@
                             <td>date</td>
                             <td>YYYY-MM-DD</td>
                             <td><em>today</em></td>
-                            <td>The date of the color to retrieve</td>
+                            <td>The date of the color to retrieve. Invalid dates will return an error.</td>
                         </tr>
                     </tbody>
                 </table>
 
-                <h2>Example query</h2>
-                <a href="http://colors.zoodinkers.com/api?date=2021-04-01">http://colors.zoodinkers.com/api?date=2021-04-01</a>
+                <h2 class="mt-4">Example query</h2>
+                <a href="http://colors.zoodinkers.com/api?date=2027-04-01">http://colors.zoodinkers.com/api?date=2027-04-01</a>
+
+                <h2 class="mt-4">Response Data</h2>
+                The returned JSON object will always return three properties: date, hex, and name.
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Property</th>
+                            <th scope="col">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>date</td>
+                            <td>The provided date when making the request or the current date if no date was provided.</td>
+                        </tr>
+                        <tr>
+                            <td>hex</td>
+                            <td>The CSS hex value for the provided date's color.</td>
+                        </tr>
+                        <tr>
+                            <td>name</td>
+                            <td>The color name, if available, or <code>null</code> if not. <strong>NOTE:</strong> Color names may not correspond to CSS color names and should not be used as such.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </main>
