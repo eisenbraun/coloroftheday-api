@@ -3,6 +3,9 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -37,5 +40,27 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+
+        // Version 2 of the API returns every error as JSON with "status" and "data".
+        $this->renderable(function (HttpExceptionInterface $e, Request $request) {
+            return $this->renderV2Error($request, $e->getStatusCode(), $e->getHeaders());
+        });
+
+        $this->renderable(function (Throwable $e, Request $request) {
+            // Leave the detailed error page available while debugging.
+            return config('app.debug') ? null : $this->renderV2Error($request, 500);
+        });
+    }
+
+    private function renderV2Error(Request $request, int $status, array $headers = [])
+    {
+        if (! $request->is('api/v2', 'api/v2/*')) {
+            return null;
+        }
+
+        return response()->json([
+            'status' => $status >= 500 ? 'error' : 'fail',
+            'data' => ['message' => Response::$statusTexts[$status] ?? 'Error'],
+        ], $status, $headers);
     }
 }
