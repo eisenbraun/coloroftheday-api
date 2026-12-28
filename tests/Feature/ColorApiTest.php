@@ -78,4 +78,32 @@ class ColorApiTest extends TestCase
     {
         $this->get('/api?date=')->assertStatus(422)->assertExactJson(['error' => 'Invalid request']);
     }
+
+    public function test_v1_is_available_at_both_urls(): void
+    {
+        foreach (['?date=2027-04-01', '?date=2138-11-15', '?date=nope', ''] as $query) {
+            $default = $this->get('/api' . $query);
+            $versioned = $this->get('/api/v1' . $query);
+
+            $this->assertSame($default->status(), $versioned->status());
+            $this->assertSame($default->getContent(), $versioned->getContent());
+        }
+    }
+
+    public function test_v1_returns_color_name_as_string(): void
+    {
+        $this->get('/api?date=2138-11-15')->assertJsonPath('name', 'Mortar');
+
+        // Hex contains letters
+        $response = $this->get('/api?date=1902-04-22')->assertJsonPath('hex', '#efefef');
+        $this->assertIsString($response->json('name'));
+    }
+
+    public function test_api_allows_cross_origin_requests(): void
+    {
+        foreach (['/api', '/api/v1'] as $url) {
+            $this->get($url, ['Origin' => 'https://example.com'])
+                ->assertHeader('Access-Control-Allow-Origin', '*');
+        }
+    }
 }
