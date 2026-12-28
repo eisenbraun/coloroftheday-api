@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\TestCase;
 
@@ -64,5 +62,20 @@ class ColorApiTest extends TestCase
         $response->assertStatus(422);
         $response->assertJson(fn(AssertableJson $json) =>
         $json->hasAll(['error']));
+    }
+
+    public function test_v1_colors_never_change(): void
+    {
+        $this->get('/api?date=2138-11-15')->assertOk()->assertJson(['date' => '2138-11-15', 'hex' => '#504351']);
+        $this->get('/api?date=2026-12-28')->assertOk()->assertExactJson([
+            'date' => '2026-12-28',
+            'hex' => '#84f590',
+            'name' => null,
+        ]);
+    }
+
+    public function test_empty_date_returns_422(): void
+    {
+        $this->get('/api?date=')->assertStatus(422)->assertExactJson(['error' => 'Invalid request']);
     }
 }
