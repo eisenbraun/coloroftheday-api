@@ -9,7 +9,6 @@
     <style>
         #today {
             min-height: 14rem;
-            transition: background-color .3s;
         }
     </style>
 </head>
