@@ -27,6 +27,39 @@ class ColorApiV2Test extends TestCase
         ]);
     }
 
+    public function test_returns_every_color_in_month(): void
+    {
+        $response = $this->get('/api/v2?date=2027-05')->assertOk()->assertJsonPath('status', 'success');
+
+        $expected = array_map(fn (int $day) => sprintf('2027-05-%02d', $day), range(1, 31));
+        $this->assertSame($expected, array_column($response->json('data'), 'date'));
+        $this->assertSame(
+            ['date' => '2027-05-10', 'hex' => '#11dddd', 'name' => 'Fish Boy'],
+            $response->json('data.9'),
+        );
+    }
+
+    #[DataProvider('months')]
+    public function test_month_has_correct_number_of_days(string $month, int $days): void
+    {
+        $this->get('/api/v2?date=' . $month)
+            ->assertOk()
+            ->assertJsonCount($days, 'data')
+            ->assertJsonPath('data.0.date', "{$month}-01")
+            ->assertJsonPath('data.' . ($days - 1) . '.date', "{$month}-{$days}");
+    }
+
+    public static function months(): array
+    {
+        return [
+            'february' => ['2027-02', 28],
+            'leap year february' => ['2028-02', 29],
+            '30 days' => ['2027-04', 30],
+            'first month' => ['0000-01', 31],
+            'last month' => ['9999-12', 31],
+        ];
+    }
+
     #[DataProvider('hexFormats')]
     public function test_returns_date_for_hex(string $hex): void
     {
@@ -68,6 +101,8 @@ class ColorApiV2Test extends TestCase
             'impossible date' => ['date=9999-99-99', 'date'],
             'not a leap year' => ['date=2027-02-29', 'date'],
             'wrong date format' => ['date=2027', 'date'],
+            'impossible month' => ['date=2027-13', 'date'],
+            'one digit month' => ['date=2027-5', 'date'],
             'empty date' => ['date=', 'date'],
             'date array' => ['date[]=2027-04-01', 'date'],
             'short hex' => ['hex=fff', 'hex'],
@@ -75,6 +110,7 @@ class ColorApiV2Test extends TestCase
             'empty hex' => ['hex=', 'hex'],
             'hex array' => ['hex[]=11dddd', 'hex'],
             'date and hex' => ['date=2027-05-10&hex=11dddd', 'hex'],
+            'month and hex' => ['date=2027-05&hex=11dddd', 'hex'],
         ];
     }
 

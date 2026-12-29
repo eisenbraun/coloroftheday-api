@@ -79,6 +79,11 @@ class ColorApiTest extends TestCase
         $this->get('/api?date=')->assertStatus(422)->assertExactJson(['error' => 'Invalid request']);
     }
 
+    public function test_v1_does_not_accept_a_month(): void
+    {
+        $this->get('/api?date=2027-05')->assertStatus(422)->assertExactJson(['error' => 'Invalid request']);
+    }
+
     public function test_v1_is_available_at_both_urls(): void
     {
         foreach (['?date=2027-04-01', '?date=2138-11-15', '?date=nope', ''] as $query) {

@@ -40,8 +40,8 @@
             <tbody>
                 <tr>
                     <td>date</td>
-                    <td>YYYY-MM-DD</td>
-                    <td>The date of the color to retrieve. Defaults to today (UTC).</td>
+                    <td>YYYY-MM-DD or YYYY-MM</td>
+                    <td>The date of the color to retrieve, or a month to retrieve all of its colors. Defaults to today (UTC).</td>
                 </tr>
                 <tr>
                     <td>hex</td>
@@ -54,6 +54,7 @@
         <h3 class="h4">Examples</h3>
         <ul>
             <li><a href="/api/v2?date=2027-05-10">https://colors.zoodinkers.com/api/v2?date=2027-05-10</a></li>
+            <li><a href="/api/v2?date=2027-05">https://colors.zoodinkers.com/api/v2?date=2027-05</a></li>
             <li><a href="/api/v2?hex=11dddd">https://colors.zoodinkers.com/api/v2?hex=11dddd</a></li>
         </ul>
 
@@ -88,6 +89,24 @@
                 </tr>
             </tbody>
         </table>
+
+        <h3 class="h4">Month response</h3>
+        <p>When <code>date</code> is a month, <code>data</code> is an array with one color per day, in date order. This example is shortened.</p>
+        <pre class="bg-light border rounded p-3"><code>{
+    "status": "success",
+    "data": [
+        {
+            "date": "2027-05-01",
+            "hex": "#467b48",
+            "name": null
+        },
+        {
+            "date": "2027-05-02",
+            "hex": "#0bb39f",
+            "name": null
+        }
+    ]
+}</code></pre>
 
         <h3 class="h4">Errors</h3>
         <p>Errors have a <code>status</code> of <code>fail</code>, or <code>error</code> for a server problem, and <code>data</code> describes what went wrong.</p>

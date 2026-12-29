@@ -1,6 +1,6 @@
 # Color of the Day
 
-The Color of the Day API is a very basic read-only API designed for educational purposes. Give it a date and it returns a CSS hex value and name (if available). Version 2 can also do the reverse: give it a hex value and it returns the date.
+The Color of the Day API is a very basic read-only API designed for educational purposes. Give it a date and it returns a CSS hex value and name (if available). Version 2 can also return a whole month of colors, or do the reverse: give it a hex value and it returns the date.
 
 Color of the Day runs on Laravel 13 and requires no database.
 
@@ -25,7 +25,7 @@ GET https://colors.zoodinkers.com/api/v2
 
 | Parameter | Description |
 | --- | --- |
-| `date` | A date in the format `YYYY-MM-DD`. Defaults to today (UTC). |
+| `date` | A date in the format `YYYY-MM-DD`, or a month in the format `YYYY-MM`. Defaults to today (UTC). |
 | `hex` | A six digit hex color, such as `11dddd`. Not case-sensitive. A leading `#` must be written as `%23`. |
 
 Both parameters are optional, but only one can be used at a time.
@@ -53,6 +53,34 @@ Both of these requests return:
 | `date` | The date the color belongs to. |
 | `hex` | The CSS hex value of the color. |
 | `name` | The color name, or `null` for the many colors without one. **NOTE:** Color names may not correspond to CSS color names and should not be used as such. |
+
+### A month of colors
+
+Leave the day off the date to get every color in that month.
+
+```
+https://colors.zoodinkers.com/api/v2?date=2027-05
+```
+
+`data` is then an array with one color per day, in date order. This example is shortened:
+
+```json
+{
+	"status": "success",
+	"data": [
+		{
+			"date": "2027-05-01",
+			"hex": "#467b48",
+			"name": null
+		},
+		{
+			"date": "2027-05-02",
+			"hex": "#0bb39f",
+			"name": null
+		}
+	]
+}
+```
 
 ### Errors
 
