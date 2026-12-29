@@ -85,7 +85,7 @@
                 </tr>
                 <tr>
                     <td>name</td>
-                    <td>The color name, or <code>null</code> for the many colors without one. <strong>NOTE:</strong> Color names may not correspond to CSS color names and should not be used as such.</td>
+                    <td>The name of the color, or of the closest named color. Similar colors can share a name. <strong>NOTE:</strong> Color names may not correspond to CSS color names and should not be used as such.</td>
                 </tr>
             </tbody>
         </table>
@@ -98,12 +98,12 @@
         {
             "date": "2027-05-01",
             "hex": "#467b48",
-            "name": null
+            "name": "Kemp Kelly"
         },
         {
             "date": "2027-05-02",
             "hex": "#0bb39f",
-            "name": null
+            "name": "Pool Green"
         }
     ]
 }</code></pre>
@@ -147,7 +147,7 @@
                 today.style.color = textColorFor(data.hex);
                 dateText.textContent = data.date;
                 document.getElementById('today-hex').textContent = data.hex;
-                document.getElementById('today-name').textContent = data.name ?? 'This color has no name';
+                document.getElementById('today-name').textContent = data.name;
             } catch (error) {
                 console.error(error);
                 dateText.textContent = "Today's color could not be loaded. Please try again later.";

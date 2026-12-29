@@ -15,7 +15,7 @@ class ColorApiV2Test extends TestCase
 
         $this->get('/api/v2')->assertOk()->assertExactJson([
             'status' => 'success',
-            'data' => ['date' => '2027-04-01', 'hex' => '#523c90', 'name' => null],
+            'data' => ['date' => '2027-04-01', 'hex' => '#523c90', 'name' => 'Gigas'],
         ]);
     }
 
@@ -37,6 +37,21 @@ class ColorApiV2Test extends TestCase
             ['date' => '2027-05-10', 'hex' => '#11dddd', 'name' => 'Fish Boy'],
             $response->json('data.9'),
         );
+    }
+
+    public function test_every_color_in_month_has_a_name(): void
+    {
+        $names = array_column($this->get('/api/v2?date=2027-05')->assertOk()->json('data'), 'name');
+
+        $this->assertCount(31, array_filter($names, 'is_string'));
+    }
+
+    public function test_returns_closest_name_for_hex(): void
+    {
+        $this->get('/api/v2?hex=467b48')->assertOk()->assertExactJson([
+            'status' => 'success',
+            'data' => ['date' => '2027-05-01', 'hex' => '#467b48', 'name' => 'Kemp Kelly'],
+        ]);
     }
 
     #[DataProvider('months')]

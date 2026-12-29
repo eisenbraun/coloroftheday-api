@@ -52,7 +52,7 @@ Both of these requests return:
 | --- | --- |
 | `date` | The date the color belongs to. |
 | `hex` | The CSS hex value of the color. |
-| `name` | The color name, or `null` for the many colors without one. **NOTE:** Color names may not correspond to CSS color names and should not be used as such. |
+| `name` | The name of the color, or of the closest named color. Similar colors can share a name. **NOTE:** Color names may not correspond to CSS color names and should not be used as such. |
 
 ### A month of colors
 
@@ -71,12 +71,12 @@ https://colors.zoodinkers.com/api/v2?date=2027-05
 		{
 			"date": "2027-05-01",
 			"hex": "#467b48",
-			"name": null
+			"name": "Kemp Kelly"
 		},
 		{
 			"date": "2027-05-02",
 			"hex": "#0bb39f",
-			"name": null
+			"name": "Pool Green"
 		}
 	]
 }
@@ -104,6 +104,8 @@ Errors have a `status` of `fail`, or `error` for a server problem. `data` descri
 ### How it works
 
 Colors are calculated, not stored. Each day is numbered, and the number is scrambled with steps that can all be undone. See `app/Services/ColorOfTheDay.php`.
+
+Most colors have no name of their own, so they get the name of the named color that looks closest. See `app/Services/ColorNameMatcher.php`.
 
 ## Version 1
 

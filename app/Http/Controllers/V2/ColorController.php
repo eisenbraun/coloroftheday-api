@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V2;
 
 use App\Http\Controllers\Controller;
+use App\Services\ColorNameMatcher;
 use App\Services\ColorOfTheDay;
 use DateTimeImmutable;
 use Illuminate\Http\JsonResponse;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 
 class ColorController extends Controller
 {
-    public function index(Request $request, ColorOfTheDay $colors): JsonResponse
+    public function index(Request $request, ColorOfTheDay $colors, ColorNameMatcher $names): JsonResponse
     {
         $validator = Validator::make($request->query(), [
             'date' => ['date_format:Y-m-d,Y-m'],
@@ -25,8 +26,6 @@ class ColorController extends Controller
         if ($validator->fails()) {
             return $this->fail($validator->errors()->toArray(), 422);
         }
-
-        $names = require resource_path('data/color-names.php');
 
         if ($request->query('hex') !== null) {
             $hex = strtolower(ltrim($request->query('hex'), '#'));
@@ -51,10 +50,9 @@ class ColorController extends Controller
     /**
      * Get the color of every day in a YYYY-MM month, in date order.
      *
-     * @param  array<string, string>  $names
-     * @return array<int, array{date: string, hex: string, name: ?string}>
+     * @return array<int, array{date: string, hex: string, name: string}>
      */
-    private function month(string $month, ColorOfTheDay $colors, array $names): array
+    private function month(string $month, ColorOfTheDay $colors, ColorNameMatcher $names): array
     {
         $lastDay = (int) (new DateTimeImmutable("{$month}-01"))->format('t');
 
@@ -66,15 +64,14 @@ class ColorController extends Controller
     }
 
     /**
-     * @param  array<string, string>  $names
-     * @return array{date: string, hex: string, name: ?string}
+     * @return array{date: string, hex: string, name: string}
      */
-    private function color(string $date, string $hex, array $names): array
+    private function color(string $date, string $hex, ColorNameMatcher $names): array
     {
         return [
             'date' => $date,
             'hex' => "#{$hex}",
-            'name' => $names[$hex] ?? null,
+            'name' => $names->match($hex)['name'],
         ];
     }
 
