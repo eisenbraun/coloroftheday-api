@@ -1601,7 +1601,7 @@ class ColorController extends Controller
         $hex = $this->getHex($date);
         $response['date'] = $date;
         $response['hex'] = "#{$hex}";
-        $response['name'] = isset(self::$colors[$hex]) ? self::$colors[$hex] : null;
+        $response['name'] = self::$colors[strtoupper($hex)]['name'] ?? null;
 
         return response()->json($response, 200);
     }
